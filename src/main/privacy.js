@@ -290,13 +290,23 @@ function scriptletsFor(webContentsId, frameUrl) {
   // side by side in the page's global scope, a later scriptlet overwrites an
   // earlier one's helpers and its Function.prototype.toString proxy recurses
   // forever. Wrapping each one keeps its helpers private.
+  // But they must share scriptletGlobals, as in uBlock: it holds the page's
+  // original JSON.parse, JSON.stringify… (safeSelf), taken by the first one
+  // before any is patched. Each with its own, a scriptlet's "original" was the
+  // one the previous scriptlet had already wrapped, and on YouTube the 7
+  // edit-inbound-object rules on JSON.stringify (each one copies the object
+  // with stringify + parse) multiplied every call by about 128: the player
+  // stuttered while a video played. (Their `var scriptletGlobals` re-declares
+  // the parameter, which keeps its value.)
   const youtube = YOUTUBE.test(hostname);
   // On YouTube, uBlock's script that reloads the video under another client
   // name (it rewrites YouTube's "serverContract" script) is left out: it also
   // reloads while the video is still buffering, undoing a name that works and
   // adding seconds. Kitty's youtubeWallRetry does that job instead.
   const kept = youtube ? scripts.filter((script) => !script.includes('serverContract')) : scripts;
-  return { scripts: kept.map((script) => `(() => {\n${script}\n})();`), adSkipper: youtube };
+  if (kept.length === 0) return { scripts: [], adSkipper: youtube };
+  const each = kept.map((script) => `try { (function (scriptletGlobals) {\n${script}\n})(shared); } catch {}`);
+  return { scripts: [`(() => {\nconst shared = {};\n${each.join('\n')}\n})();`], adSkipper: youtube };
 }
 
 // ---------------------------------------------------------------------------
