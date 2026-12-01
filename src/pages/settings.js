@@ -81,6 +81,7 @@ function render(s) {
   );
   dns.value = s.values.secureDns;
   $('tab-layout').value = s.values.tabLayout;
+  $('tab-sleep').value = String(s.values.tabSleepMinutes);
   $('theme').value = s.values.theme;
   const language = $('language');
   if (!language.options.length) language.append(...s.languages.map((l) => new Option(l.name, l.id)));
@@ -165,6 +166,7 @@ $('bookmarks-bar').addEventListener('change', async (e) => render(await settings
 $('theme').addEventListener('change', async (e) => render(await settings.set('theme', e.target.value)));
 // Kitty reloads its pages in the new language.
 $('language').addEventListener('change', (e) => settings.set('language', e.target.value));
+$('tab-sleep').addEventListener('change', async (e) => render(await settings.set('tabSleepMinutes', Number(e.target.value))));
 $('tab-layout').addEventListener('change', async (e) => render(await settings.set('tabLayout', e.target.value)));
 $('update-lists').addEventListener('click', async (e) => {
   e.target.disabled = true;

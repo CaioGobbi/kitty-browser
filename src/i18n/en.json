@@ -545,5 +545,14 @@
   "A pasta ou o manifest.json não existe mais.": "The folder or its manifest.json no longer exists.",
   "Sair": "Leave",
   "Sair do site?": "Leave site?",
-  "As alterações que você fez podem não ser salvas.": "Changes you made may not be saved."
+  "As alterações que você fez podem não ser salvas.": "Changes you made may not be saved.",
+  "Economia de memória": "Memory Saver",
+  "Abas que ficam paradas em segundo plano liberam a memória e voltam a carregar quando você clica nelas. Abas tocando som ou com algo digitado não dormem.": "Tabs left idle in the background free up their memory and load again when you click them. Tabs playing sound or with something typed in them don't sleep.",
+  "Depois de 5 min": "After 5 min",
+  "Depois de 15 min": "After 15 min",
+  "Depois de 30 min": "After 30 min",
+  "Depois de 1 h": "After 1 hour",
+  "Depois de 2 h": "After 2 hours",
+  "Desligada": "Off",
+  "{title} (dormindo, liberou a memória)": "{title} (sleeping, memory freed)"
 }

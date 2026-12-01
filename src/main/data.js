@@ -46,6 +46,7 @@ const SETTING_DEFAULTS = {
   language: 'en', // interface language, from src/i18n
   theme: 'dark', // interface and kitty:// pages: 'dark', 'light' or 'system'
   restoreSession: true,
+  tabSleepMinutes: 15, // background tabs give their memory back after this long (tabsleep.js); 0 = never
   httpsUpgrade: true,
   blockThirdPartyCookies: true,
   antiFingerprinting: true,
@@ -70,6 +71,9 @@ const SETTING_DEFAULTS = {
 /** When the bookmarks bar shows: see `bookmarksBar` above. */
 const BOOKMARKS_BAR = ['always', 'newtab', 'never'];
 
+/** Choices for `tabSleepMinutes` (0 = never). */
+const TAB_SLEEP_MINUTES = [0, 5, 15, 30, 60, 120];
+
 /** Where the tabs go: see `tabLayout` above. */
 const TAB_LAYOUTS = ['classic', 'compact', 'vertical'];
 
@@ -90,6 +94,7 @@ const EDITABLE_SETTINGS = {
   language: (v) => typeof v === 'string' && v in LANGUAGES,
   theme: (v) => ['dark', 'light', 'system'].includes(v),
   restoreSession: (v) => typeof v === 'boolean',
+  tabSleepMinutes: (v) => TAB_SLEEP_MINUTES.includes(v),
   httpsUpgrade: (v) => typeof v === 'boolean',
   blockThirdPartyCookies: (v) => typeof v === 'boolean',
   antiFingerprinting: (v) => typeof v === 'boolean',

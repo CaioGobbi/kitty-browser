@@ -362,7 +362,8 @@ function renderTabs() {
       node.classList.toggle('pinned', !!tab.pinned);
       node.classList.toggle('last-pinned', tab.id === lastPinned);
       node.setAttribute('aria-selected', String(tab.id === state.activeTabId));
-      node.title = tab.title;
+      node.classList.toggle('sleeping', !!tab.sleeping && tab.id !== state.activeTabId);
+      node.title = tab.sleeping ? t('{title} (dormindo, liberou a memória)', { title: tab.title }) : tab.title;
       node.querySelector('.tab-title').textContent = tab.title;
 
       const audio = node.querySelector('.tab-audio');

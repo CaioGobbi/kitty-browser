@@ -283,6 +283,30 @@ if (process.platform !== 'win32') {
 }
 
 // ---------------------------------------------------------------------------
+// Sleeping tabs (tabsleep.js): a page where the person typed something (a
+// message, a form) is never put to sleep, since reloading it would lose that.
+if (/^https?:$/.test(location.protocol) && window === window.top) {
+  const editable = (el) =>
+    el instanceof HTMLTextAreaElement ||
+    (el instanceof HTMLInputElement && !['checkbox', 'radio', 'button', 'submit', 'range', 'color', 'file'].includes(el.type)) ||
+    el?.isContentEditable;
+  let told = false;
+  addEventListener(
+    'input',
+    (e) => {
+      if (told || !e.isTrusted || !editable(e.composedPath()[0])) return;
+      told = true;
+      ipcRenderer.send('page:edited');
+    },
+    true,
+  );
+  // A same-page navigation (the form was sent, another screen of the app):
+  // the main process forgets the edit, so tell it again on the next one.
+  ipcRenderer.on('page:edited-reset', () => {
+    told = false;
+  });
+}
+
 // Saved passwords (passwords.js). On web pages, Kitty notices when a login form
 // is sent, so it can offer to save it, and fills in accounts saved for the
 // page's own origin. Passwords only reach this script for that origin, and the

@@ -178,13 +178,14 @@ class KittyWindow {
       title: (tab.pendingUrl ? tab.pendingTitle : wc.getTitle()) || (internal ? t('Nova aba') : url),
       url,
       favicon: tab.favicon,
-      loading: !tab.pendingUrl && wc.isLoading(),
+      loading: !tab.pendingUrl && !tab.sleeping && wc.isLoading(),
+      sleeping: !!(tab.sleeping || tab.pendingUrl), // not in memory: loads when selected (tabsleep.js)
       canGoBack: wc.navigationHistory.canGoBack(),
       canGoForward: wc.navigationHistory.canGoForward(),
       blocked: tab.blocked.size,
       shieldUp: internal ? true : isShieldUp(url),
       internal,
-      audible: !tab.pendingUrl && wc.isCurrentlyAudible(),
+      audible: !tab.pendingUrl && !tab.sleeping && wc.isCurrentlyAudible(),
       muted: wc.isAudioMuted(),
       bookmarked: isBookmarked(url),
       pinned: tab.pinned,
@@ -320,6 +321,9 @@ class KittyWindow {
       pinned,
       pendingLogin: null, // a login form the page just submitted (passwords.js)
       passwordOffer: null, // the "save password?" bar
+      lastActive: Date.now(), // when it was last on screen (tabsleep.js)
+      sleeping: false, // its page process was stopped to free memory (tabsleep.js)
+      edited: false, // the person typed in the page since it loaded: never put to sleep
     };
     // A blank new tab goes to the end of the strip; a link opened from a page
     // goes right next to the tab it came from.
@@ -365,6 +369,8 @@ class KittyWindow {
         tab.view.setBackgroundColor(isInternal(details.url) ? '#00000000' : '#ffffff');
         tab.blocked.clear();
         tab.owner.denyPrompts(tab);
+        tab.sleeping = false; // something loaded a page in it (an extension, a link)
+        tab.edited = false;
       }
       tab.owner.sendState();
     });
@@ -389,6 +395,10 @@ class KittyWindow {
     });
     wc.on('did-navigate-in-page', (_e, _url, isMainFrame) => {
       if (isMainFrame) tab.owner.recordHistory(wc);
+      if (isMainFrame && tab.edited) {
+        tab.edited = false;
+        wc.send('page:edited-reset');
+      }
       tab.owner.sendState();
     });
     wc.on('page-title-updated', () => {
@@ -462,6 +472,7 @@ class KittyWindow {
       }
       if (this.findText) previous.view.webContents.stopFindInPage('clearSelection');
       this.win.contentView.removeChildView(previous.view);
+      previous.lastActive = Date.now();
     }
     this.activeId = id;
     this.win.contentView.addChildView(tab.view, 0); // under the UI view
@@ -469,7 +480,16 @@ class KittyWindow {
       const url = tab.pendingUrl;
       tab.pendingUrl = null;
       tab.view.webContents.loadURL(url).catch(() => {});
+    } else if (tab.sleeping) {
+      // Back from sleep: a new page process, same history (and scroll position).
+      tab.sleeping = false;
+      const wc = tab.view.webContents;
+      const [x, y] = tab.sleepScroll || [0, 0];
+      tab.sleepScroll = null;
+      if (x || y) wc.once('did-finish-load', () => wc.executeJavaScript(`scrollTo(${x}, ${y})`, false).catch(() => {}));
+      wc.reload();
     }
+    tab.lastActive = Date.now();
     this.findText = '';
     this.sendUi('find:close');
     this.layout();

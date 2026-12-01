@@ -21,6 +21,7 @@ const extensions = require('./extensions');
 const menus = require('./menus');
 const { KittyWindow, hooks, NEW_TAB_URL } = require('./window');
 const tabdrag = require('./tabdrag');
+const tabsleep = require('./tabsleep');
 const i18n = require('../i18n');
 const { t } = i18n;
 
@@ -792,6 +793,7 @@ app.whenReady().then(async () => {
   setupProfile(session.fromPartition('persist:kitty'), { isPrivate: false });
   privacy.registerPrivacyIpc();
   registerIpc();
+  tabsleep.start();
   passwords.registerIpc({ fromPage, openPasswords: () => openInternal('kitty://passwords') });
   siteinfo.registerIpc({ fromPage, openInternal });
   extensions.registerIpc({ fromPage });
