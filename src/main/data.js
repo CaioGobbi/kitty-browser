@@ -46,7 +46,7 @@ const SETTING_DEFAULTS = {
   language: 'en', // interface language, from src/i18n
   theme: 'dark', // interface and kitty:// pages: 'dark', 'light' or 'system'
   restoreSession: true,
-  tabSleepMinutes: 15, // background tabs give their memory back after this long (tabsleep.js); 0 = never
+  tabSleepMinutes: 0, // background tabs give their memory back after this long (tabsleep.js); 0 = never (default: reloading on click bothers more than the memory it saves)
   httpsUpgrade: true,
   blockThirdPartyCookies: true,
   antiFingerprinting: true,
